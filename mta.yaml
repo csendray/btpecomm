@@ -1,0 +1,49 @@
+_schema-version: 3.3.0
+ID: csray_ecom
+version: 1.0.0
+description: "A simple ecmom project."
+parameters:
+  enable-parallel-deployments: true
+build-parameters:
+  before-all:
+    - builder: custom
+      commands:
+        - npm ci
+        - npx cds build --production
+modules:
+  - name: csray_ecom-srv
+    type: nodejs
+    path: gen/srv
+    parameters:
+      instances: 1
+      buildpack: nodejs_buildpack
+    build-parameters:
+      builder: npm-ci
+    provides:
+      - name: srv-api # required by consumers of CAP services (e.g. approuter)
+        properties:
+          srv-url: ${default-url}
+    requires:
+      - name: csray_ecom-db
+
+  - name: csray_ecom-db-deployer
+    type: hdb
+    path: gen/db
+    parameters:
+      buildpack: nodejs_buildpack
+    requires:
+      - name: csray_ecom-db
+        properties:
+          TARGET_CONTANINER: csray_ecom_HDI
+
+resources:
+  - name: csray_ecom-db
+    type: com.sap.xs.hdi-container
+    parameters:
+      service: hana
+      service-plan: hdi-shared
+      service-name: csray_ecom_HDI
+      config:
+        schema: csray_ecom_HDI
+    properties:
+      hdi-service-name: ${service-name}
