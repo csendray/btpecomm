@@ -7,7 +7,7 @@ entity Products {
     key ID        : Integer;
         name      : String;
         model     : String;
-        unitprice : Integer;
+        unitprice : Decimal(10,2);
         stock     : Integer;
 };
 

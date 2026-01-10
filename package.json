@@ -17,8 +17,8 @@
   },
   "private": true,
   "cds": {
-    "requires":{
-      "auth":{
+    "requires": {
+      "auth": {
         "kind": "dummy"
       }
     }
