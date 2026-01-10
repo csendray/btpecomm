@@ -37,6 +37,7 @@ modules:
 resources:
   - name: btp_csray_ecom-db
     type: com.sap.xs.hdi-container
+    
     parameters:
       service: hana
       service-plan: hdi-shared
