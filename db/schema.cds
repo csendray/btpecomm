@@ -1,6 +1,6 @@
 namespace csray_ecomm;
 
-using {managed} from '@sap/cds/common';
+using {cuid, managed} from '@sap/cds/common';
 
 
 entity Products {
@@ -19,11 +19,10 @@ entity Customers {
         phone   : String(100);
 }
 
-entity Sales : managed {
-    key ID         : UUID @Core.Computed;
+entity Sales : cuid, managed {
         customerID : Integer;
         productID  : Integer;
-        price      : Decimal;
+        price      : Decimal(10,2);
 }
 
 
@@ -32,7 +31,7 @@ entity sales_repo as
     select
         key sel.ID         as saleID,
             sel.customerID as customerID,
-            sel.productID  as ProductID,
+            sel.productID  as productID,
             sel.price      as salePrice,
             cus.name       as customerName,
             cus.address    as customerAddress,
