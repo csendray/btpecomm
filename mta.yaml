@@ -1,43 +1,90 @@
+# MTA schema version – defines the structure and validation rules for this file
 _schema-version: 3.3.0
+
+# Unique ID of the MTA application (used internally by BTP / CF)
 ID: btp_csray_ecom
+
+# Version of the MTA (independent of npm or CAP version)
 version: 1.0.0
+
+# Human-readable description of the application
 description: "A simple CAP ecomm project."
+
 parameters:
+  # Allows Cloud Foundry to deploy modules in parallel when possible
+  # Improves deployment speed for multi-module MTAs
   enable-parallel-deployments: true
+
 build-parameters:
   before-all:
     - builder: custom
       commands:
+        # Installs dependencies in a clean, reproducible way (CI/CD friendly)
         - npm ci
+
+        # Builds the CAP project in production mode
+        # Generates gen/db and gen/srv folders
         - npx cds build --production
+
 modules:
+  # =========================
+  # CAP Service Module
+  # =========================
   - name: btp_csray_ecom-srv
     type: nodejs
+
+    # Uses the generated CAP service output
     path: gen/srv
+
     parameters:
+      # Number of application instances
       instances: 1
+
+      # Explicitly specify Node.js buildpack
       buildpack: nodejs_buildpack
+
     build-parameters:
+      # Uses npm ci for deterministic builds during CF staging
       builder: npm-ci
+
     provides:
-      - name: srv-api # required by consumers of CAP services (e.g. approuter)
+      # Exposes the service URL to other modules (e.g., approuter)
+      - name: srv-api
         properties:
+          # Default URL of this service instance
           srv-url: ${default-url}
+
     requires:
+      # Binds the CAP service to the HDI container
       - name: btp_csray_ecom-db
 
+  # =========================
+  # HDI Deployer Module
+  # =========================
   - name: btp_csray_ecom-db-deployer
     type: hdb
+
+    # Uses the generated database artifacts (tables, views, data)
     path: gen/db
+
     parameters:
+      # Uses Node.js buildpack to run @sap/hdi-deploy
       buildpack: nodejs_buildpack
+
     requires:
+      # Deploys artifacts into the HDI container
       - name: btp_csray_ecom-db
 
 resources:
+  # =========================
+  # SAP HANA HDI Container
+  # =========================
   - name: btp_csray_ecom-db
     type: com.sap.xs.hdi-container
-    
+
     parameters:
+      # Underlying service is SAP HANA Cloud
       service: hana
+
+      # HDI shared plan (recommended for CAP projects)
       service-plan: hdi-shared
